@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        Int           @id @default(autoincrement())
+  name      String
+  flags     FeatureFlag[]
+  settings  AppSetting[]
+  createdAt DateTime      @default(now())
+}
+
+model FeatureFlag {
+  id             Int          @id @default(autoincrement())
+  key            String
+  enabled        Boolean      @default(false)
+  organizationId Int
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, key])
+}
+
+model AppSetting {
+  id             Int          @id @default(autoincrement())
+  key            String
+  value          String
+  organizationId Int
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, key])
+}
